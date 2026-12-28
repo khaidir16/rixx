@@ -1,4 +1,7 @@
-export type Invitation = { first: string; second: string; date: string; guest: string };
+import { THEMES, VENUE } from "../data/invitation.ts";
+import type { ThemeId } from "../data/invitation.ts";
+
+export type Invitation = { first: string; second: string; date: string; guest: string; theme: ThemeId };
 
 export const NAME_LIMIT = 30;
 export const GUEST_LIMIT = 50;
@@ -10,7 +13,7 @@ const LEAD_DAYS = 60;
 const CEREMONY_TIME = "T08:00:00+08:00";
 const END_TIME = "T14:00:00+08:00";
 
-export const DEFAULT_INVITATION: Invitation = { first: "Raka", second: "Nadya", date: "2027-06-12", guest: "" };
+export const DEFAULT_INVITATION: Invitation = { first: "Raka", second: "Nadya", date: "2027-06-12", guest: "", theme: "sabbe" };
 
 const toIsoDate = (time: number) => new Date(time).toISOString().slice(0, 10);
 
@@ -36,12 +39,15 @@ export function parseInvitation(search: string, now: Date): Invitation {
     second: read("nama2", NAME_LIMIT) || DEFAULT_INVITATION.second,
     date: isValidDate(date) ? date : upcomingSaturday(now),
     guest: read("untuk", GUEST_LIMIT),
+    theme: THEMES.find(({ id }) => id === params.get("warna"))?.id ?? DEFAULT_INVITATION.theme,
   };
 }
 
-export function invitationQuery({ first, second, date, guest }: Invitation): string {
-  return new URLSearchParams({ nama1: first, nama2: second, tanggal: date, ...(guest.trim() && { untuk: guest }) }).toString();
+export function invitationQuery({ first, second, date, guest, theme }: Invitation): string {
+  return new URLSearchParams({ nama1: first, nama2: second, tanggal: date, warna: theme, ...(guest.trim() && { untuk: guest }) }).toString();
 }
+
+export const shiftDate = (date: string, days: number) => toIsoDate(Date.parse(`${date}T00:00:00Z`) + days * DAY_MS);
 
 export function formatDate(date: string): string {
   return new Intl.DateTimeFormat("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(
@@ -76,7 +82,7 @@ export function buildCalendar({ first, second, date }: Invitation, now: Date): s
     `DTSTART:${icsTime(`${date}${CEREMONY_TIME}`)}`,
     `DTEND:${icsTime(`${date}${END_TIME}`)}`,
     `SUMMARY:${icsText(`Pernikahan ${first} & ${second}`)}`,
-    `LOCATION:${icsText("Gedung Contoh, Makassar")}`,
+    `LOCATION:${icsText(VENUE)}`,
     "END:VEVENT",
     "END:VCALENDAR",
     "",

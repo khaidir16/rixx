@@ -1,11 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildCalendar, invitationQuery, isValidDate, parseInvitation, timeRemaining, upcomingSaturday } from "../src/lib/invitation.ts";
+import { buildCalendar, invitationQuery, isValidDate, parseInvitation, shiftDate, timeRemaining, upcomingSaturday } from "../src/lib/invitation.ts";
 
 const NOW = new Date("2026-12-28T12:00:00Z");
 
 test("membaca kembali undangan dari tautannya sendiri", () => {
-  const invitation = { first: "Ayu & Co", second: "Budi", date: "2027-02-14", guest: "Pak Ali" };
+  const invitation = { first: "Ayu & Co", second: "Budi", date: "2027-02-14", guest: "Pak Ali", theme: "laut" as const };
 
   assert.deepEqual(parseInvitation(invitationQuery(invitation), NOW), invitation);
 });
@@ -30,7 +30,7 @@ test("menghitung sisa waktu menurut WITA dan berhenti setelah acara mulai", () =
 });
 
 test("menulis kalender dengan waktu UTC dan teks yang di-escape", () => {
-  const calendar = buildCalendar({ first: "Ayu, S.Kom", second: "Budi", date: "2027-02-14", guest: "" }, NOW);
+  const calendar = buildCalendar({ first: "Ayu, S.Kom", second: "Budi", date: "2027-02-14", guest: "", theme: "sabbe" }, NOW);
 
   assert.match(calendar, /DTSTART:20270214T000000Z\r\n/);
   assert.match(calendar, /SUMMARY:Pernikahan Ayu\\, S\.Kom & Budi\r\n/);
@@ -45,4 +45,12 @@ test("tidak membelah emoji di batas panjang nama", () => {
 
   assert.doesNotThrow(() => encodeURIComponent(first));
   assert.ok(first.endsWith("\u{1F600}"));
+});
+
+test("memakai warna bawaan untuk tema yang tidak dikenal", () => {
+  assert.equal(parseInvitation("?warna=toString", NOW).theme, "sabbe");
+});
+
+test("menghitung malam sebelum acara melewati pergantian bulan", () => {
+  assert.equal(shiftDate("2027-03-01", -1), "2027-02-28");
 });

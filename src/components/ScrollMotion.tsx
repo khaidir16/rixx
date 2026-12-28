@@ -4,7 +4,7 @@ import { useEffect } from "react";
 
 const TARGETS = [
   ".kepala", ".daftar li", ".tahap li", ".riset > div", ".riset li", ".karya__item",
-  ".orang__foto", ".orang__teks", ".medsos li", ".tanya details", ".riset-daftar > li", ".jasa-isi li",
+  ".orang__foto", ".orang__teks", ".medsos li", ".tanya details", ".riset-daftar > li", ".jasa-isi li", "[data-muncul]",
 ].join(",");
 
 // Hanya elemen di bawah layar yang disembunyikan, dan baru setelah JavaScript berjalan.

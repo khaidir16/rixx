@@ -54,7 +54,7 @@ export const SERVICE_DETAILS: Readonly<Record<ServiceId, ServiceDetail>> = {
   },
   undangan: {
     lead: "Undangan dalam bentuk halaman web. Tiap tamu mendapat tautan dengan namanya sendiri.",
-    work: ["Nama tamu di sampul undangan", "Hitung mundur menuju hari acara", "Jadwal acara yang bisa disimpan ke kalender", "Konfirmasi kehadiran lewat WhatsApp", "Tampilan yang disesuaikan dengan tema acara"],
+    work: ["Nama tamu di sampul undangan", "Hitung mundur menuju hari acara", "Jadwal acara yang bisa disimpan ke kalender", "Konfirmasi kehadiran lewat WhatsApp", "Ilustrasi, warna, dan musik yang disesuaikan dengan tema acara"],
     prepare: ["Nama lengkap yang ditulis di undangan", "Tanggal, jam, dan tempat acara", "Daftar tamu", "Foto, kalau ingin ditampilkan"],
   },
   lain: {
