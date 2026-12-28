@@ -7,7 +7,8 @@ Situs: <https://khaidir16.github.io/rixx/>
 ## Mengubah isi
 
 - Teks, harga, contoh karya, dan kontak ada di `index.html`.
-- Nomor WhatsApp untuk nota ada di `js/order.js` (`WHATSAPP`). Nomor yang sama juga tertulis di `index.html` dan di pesan status `js/main.js`.
+- Ringkasan riset ada di `riset.html`. `id` tiap riset harus sama dengan tautannya di `index.html`. Jangan menulis hasil riset yang naskahnya belum terbit.
+- Nomor WhatsApp untuk nota ada di `js/order.js` (`WHATSAPP`). Nomor yang sama juga tertulis di `index.html`, `riset.html`, dan di pesan status `js/main.js`.
 - Untuk menambah layanan, tambahkan `id` yang sama di `SERVICES` (`js/order.js`), di kotak centang nota, dan di daftar layanan (`data-pilih`).
 - Warna dan ukuran ada di bagian `:root` pada `css/style.css`.
 
