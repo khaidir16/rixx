@@ -55,7 +55,7 @@ export const WORKS: readonly Work[] = [
     text: "Contoh undangan yang bisa dicoba dengan nama Anda",
     href: sitePath("/contoh/undangan/"),
     image: undangan,
-    alt: "Contoh undangan pernikahan bermotif sarung sutra Bugis",
+    alt: "Contoh undangan pernikahan bergambar kapal pinisi di laut senja",
   },
   {
     name: "JELAJAH",
