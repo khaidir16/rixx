@@ -1,4 +1,4 @@
-"""Uji browser. Jalankan dari akar repo: python3 tests/smoke.py [folder_screenshot]"""
+"""Uji browser untuk hasil build di out/. Jalankan: npm run test:browser"""
 import functools
 import http.server
 import sys
@@ -8,13 +8,17 @@ from urllib.parse import parse_qs, urlparse
 
 from playwright.sync_api import sync_playwright
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parent.parent / "out"
+BASE_PATH = "/rixx"
 WIDTHS = (320, 375, 768, 1024, 1440, 1920)
 
 
 class QuietHandler(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *args):
         pass
+
+    def translate_path(self, path):
+        return super().translate_path(path.removeprefix(BASE_PATH))
 
 
 def check_layout(page, url, shots):
@@ -34,17 +38,24 @@ def check_layout(page, url, shots):
 
 
 def check_research(page, url):
+    page.set_viewport_size({"width": 1280, "height": 900})
     page.goto(url, wait_until="networkidle")
-    links = page.locator(".riset a").evaluate_all("els => els.map((el) => el.href)")
-    assert links, "daftar riset di beranda kosong"
-    page.goto(f"{url}riset.html", wait_until="networkidle")
-    for link in links:
-        target = urlparse(link).fragment
-        assert page.locator(f"li[id='{target}']").count() == 1, f"riset #{target} tidak ada"
+    links = page.locator(".riset a")
+    targets = links.evaluate_all("els => els.map((el) => el.hash)")
+    assert targets, "daftar riset di beranda kosong"
+    links.last.click()
+    page.wait_for_url(f"**/riset/{targets[-1]}")
+    for target in targets:
+        paper = page.locator(target)
+        assert paper.locator("[data-abstrak=id]").is_visible(), f"abstrak {target} tidak tampil"
+    page.get_by_role("button", name="English").click()
+    for target in targets:
+        assert page.locator(f"{target} [data-abstrak=en]").is_visible()
+        assert page.locator(f"{target} [data-abstrak=id]").is_hidden()
     for width in WIDTHS:
         page.set_viewport_size({"width": width, "height": 900})
         overflow = page.evaluate("document.documentElement.scrollWidth - innerWidth")
-        assert overflow <= 0, f"riset.html melebar {overflow}px pada {width}px"
+        assert overflow <= 0, f"halaman riset melebar {overflow}px pada {width}px"
 
 
 def check_order(page, url):
@@ -56,13 +67,13 @@ def check_order(page, url):
     assert page.locator("#err-services").inner_text() == "Pilih minimal satu layanan."
     assert page.evaluate("window.opened") is None
 
-    pick = page.locator("[data-pilih=paper]")
+    pick = page.get_by_role("button", name="Tambah ke nota: Pendampingan paper")
     pick.click()
     assert page.locator("input[value=paper]").is_checked()
-    assert pick.get_attribute("aria-label").startswith("Hapus dari nota")
-    page.locator("[data-bar]").wait_for(state="visible")
+    page.get_by_role("button", name="Hapus dari nota: Pendampingan paper").wait_for()
+    page.locator(".bar").wait_for(state="visible")
     page.get_by_role("link", name="Lanjut isi nota").click()
-    page.locator("[data-bar]").wait_for(state="hidden")
+    page.locator(".bar").wait_for(state="hidden")
 
     page.fill("#nama", "Rani")
     page.fill("#kebutuhan", "Cek metode & format")
@@ -80,7 +91,7 @@ def main():
     # Browser memutus unduhan saat berpindah halaman; galat jaringan nyata tercatat di `problems`.
     server.handle_error = lambda *args: None
     threading.Thread(target=server.serve_forever, daemon=True).start()
-    url = f"http://127.0.0.1:{server.server_port}/"
+    url = f"http://127.0.0.1:{server.server_port}{BASE_PATH}/"
     try:
         with sync_playwright() as p:
             browser = p.chromium.launch()

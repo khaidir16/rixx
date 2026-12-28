@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildMessage, buildWhatsAppUrl, validateOrder } from "../js/order.js";
+import { buildMessage, buildWhatsAppUrl, validateOrder } from "../src/lib/order.ts";
 
 test("menyusun pesan lengkap dari isi nota", () => {
   const message = buildMessage({
