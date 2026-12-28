@@ -1,29 +1,52 @@
 # RIXX
 
-Situs jasa Muh. Khaidir Nur: website, aplikasi, dan pendampingan paper informatika. Situsnya memakai HTML, CSS, dan JavaScript tanpa proses build.
+Situs jasa Muh. Khaidir Nur: website, aplikasi, dan pendampingan paper informatika. Situs ini dibangun dengan Next.js, React, dan TypeScript, lalu diterbitkan sebagai situs statis di GitHub Pages.
 
 Situs: <https://khaidir16.github.io/rixx/>
 
 ## Mengubah isi
 
-- Teks, harga, contoh karya, dan kontak ada di `index.html`.
-- Ringkasan riset ada di `riset.html`. `id` tiap riset harus sama dengan tautannya di `index.html`. Jangan menulis hasil riset yang naskahnya belum terbit.
-- Nomor WhatsApp untuk nota ada di `js/order.js` (`WHATSAPP`). Nomor yang sama juga tertulis di `index.html`, `riset.html`, dan di pesan status `js/main.js`.
-- Untuk menambah layanan, tambahkan `id` yang sama di `SERVICES` (`js/order.js`), di kotak centang nota, dan di daftar layanan (`data-pilih`).
-- Warna dan ukuran ada di bagian `:root` pada `css/style.css`.
+Isi situs ada di `src/data/`:
+
+- `services.ts`: daftar layanan. Nota dan bagian "Layanan" sama-sama memakai daftar ini.
+- `papers.ts`: judul dan abstrak riset dalam bahasa Indonesia dan Inggris.
+- `works.ts`: contoh karya beserta gambarnya.
+- `home.ts`: tahap pendampingan paper dan tanya jawab.
+- `contact.ts`: kontak dan media sosial. Nomor WhatsApp untuk tautan ada di `WHATSAPP` (`src/lib/order.ts`), dan nomor yang tampil ada di `WHATSAPP_LABEL`.
+
+Harga dan teks pembuka ada di `src/app/page.tsx`. Warna dan ukuran ada di bagian `:root` pada `src/app/globals.css`.
 
 Nota tidak menyimpan data. Isinya disusun menjadi pesan, lalu dibuka di WhatsApp.
 
-## Menjalankan dan menguji
+## Menjalankan
+
+Proyek ini memerlukan Node.js 22.18 atau yang lebih baru.
 
 ```bash
-python3 -m http.server 8000
-npm test
-python3 tests/smoke.py
+npm install
+npm run dev
 ```
 
-`tests/smoke.py` memerlukan Playwright untuk Python beserta Chromium.
+Buka <http://localhost:3000/rixx/>.
 
-## Lisensi font
+## Menguji
 
-Archivo dan Kalam memakai SIL Open Font License 1.1.
+```bash
+npm test
+npm run typecheck
+npm run test:browser
+```
+
+`npm run test:browser` memerlukan Playwright untuk Python beserta Chromium.
+
+## Menerbitkan
+
+```bash
+npm run deploy
+```
+
+Perintah ini membangun situs dan mengirim hasilnya ke branch `gh-pages`. Push ke `main` saja tidak mengubah situs yang tayang.
+
+## Lisensi pihak ketiga
+
+Font Archivo dan Kalam memakai SIL Open Font License 1.1. Ikon media sosial berasal dari Simple Icons (CC0).
