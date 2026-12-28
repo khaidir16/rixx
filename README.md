@@ -16,7 +16,9 @@ Isi situs ada di `src/data/`:
 
 Harga dan teks pembuka ada di `src/app/page.tsx`. Warna dan ukuran ada di bagian `:root` pada `src/app/globals.css`.
 
-Nota tidak menyimpan data. Isinya disusun menjadi pesan, lalu dibuka di WhatsApp.
+Isi nota disusun menjadi pesan, lalu dibuka di WhatsApp. Draf nota hanya disimpan di `sessionStorage` browser pengunjung dan hilang saat tab ditutup.
+
+Animasi ditulis di blok `prefers-reduced-motion: no-preference` pada `src/app/globals.css`. Bagian yang muncul saat digulir didaftarkan di `src/components/ScrollMotion.tsx`. Pengunjung yang mengurangi gerak di perangkatnya melihat halaman tanpa animasi.
 
 ## Menjalankan
 
