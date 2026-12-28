@@ -150,6 +150,20 @@ html:not(.js) :is(.pilih, [data-salin]) { display: none; }
 .riset li { padding: 0.7rem 0; border-bottom: 1px solid var(--karbon); }
 .riset li:first-child { padding-top: 0; }
 
+.riset-kop { background: var(--pink); padding: clamp(3rem, 7vw, 6rem) var(--tepi); }
+.riset-kop p { max-width: 40rem; margin-top: 1.4rem; font-size: 1.2rem; }
+.riset-isi { padding: clamp(2.5rem, 5vw, 4.5rem) var(--tepi) var(--jeda); }
+.riset-daftar { border-top: 4px double var(--karbon); }
+.riset-daftar > li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 1rem clamp(2.5rem, 6vw, 6rem); padding: clamp(1.8rem, 3.5vw, 3rem) 0; border-bottom: 1px solid var(--garis); }
+.riset-daftar > li:target { background: linear-gradient(var(--kuning), var(--kuning)) left top / 100% 5px no-repeat; }
+.riset-daftar h2 { font-size: clamp(1.6rem, 1.2rem + 1.5vw, 2.5rem); line-height: 1.08; }
+.riset-daftar dl { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 0.8rem 1rem; max-width: 46rem; margin: 0; }
+.riset-daftar dt { color: var(--karbon); font-weight: 600; }
+.riset-daftar dd { margin: 0; }
+.riset-daftar .riset-tanya { font-size: 1.2rem; font-weight: 600; line-height: 1.45; }
+.riset-daftar p { margin: 1rem 0 0 7.5rem; }
+.riset-ajak { margin-top: 2.5rem; font-size: 1.2rem; }
+
 .karya { padding: var(--jeda) var(--tepi); }
 .galeri { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem 1.4rem; margin-top: clamp(2rem, 4vw, 3.5rem); }
 .karya__item { text-decoration: none; }
@@ -202,7 +216,7 @@ body:has(.bar:not([hidden])) .kaki { padding-bottom: 8rem; }
 }
 
 @media (max-width: 60rem) {
-  .hero, .kepala, .riset, .tanya, .kaki { grid-template-columns: minmax(0, 1fr); }
+  .hero, .kepala, .riset, .riset-daftar > li, .tanya, .kaki { grid-template-columns: minmax(0, 1fr); }
   .nota { justify-self: start; }
   .daftar li { grid-template-columns: minmax(0, 1fr) 11rem; }
   .daftar h3 { grid-column: 1 / -1; }
@@ -226,6 +240,9 @@ body:has(.bar:not([hidden])) .kaki { padding-bottom: 8rem; }
   .pilih { justify-self: start; margin-top: 0.4rem; }
   .tahap { grid-template-columns: minmax(0, 1fr); }
   .tahap li:nth-child(n) { padding: 1.1rem 0; border-left: 0; }
+  .riset-daftar dl { grid-template-columns: minmax(0, 1fr); gap: 0.2rem; }
+  .riset-daftar dd { margin-bottom: 0.8rem; }
+  .riset-daftar p { margin: 0.2rem 0 0; }
   .galeri { grid-template-columns: minmax(0, 1fr); }
   .karya__item--besar { grid-column: auto; }
   .orang { grid-template-columns: minmax(0, 1fr); }
