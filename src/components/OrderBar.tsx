@@ -11,7 +11,10 @@ export function OrderBar() {
   useEffect(() => {
     const form = document.getElementById("nota");
     if (!form) return;
-    const observer = new IntersectionObserver(([entry]) => setIsFormVisible(entry?.isIntersecting ?? true));
+    // Nota dianggap terlihat kalau melewati bagian tengah layar, bukan sekadar mengintip di tepinya.
+    const observer = new IntersectionObserver(([entry]) => setIsFormVisible(entry?.isIntersecting ?? true), {
+      rootMargin: "-30% 0px",
+    });
     observer.observe(form);
     return () => observer.disconnect();
   }, []);

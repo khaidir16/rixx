@@ -4,7 +4,7 @@ import { WHATSAPP } from "@/lib/order";
 export const SITE_URL = "https://khaidir16.github.io/rixx/";
 export const PORTFOLIO_URL = "https://khaidir16.github.io/";
 export const GITHUB_URL = "https://github.com/khaidir16";
-export const EMAIL = "ammuparocca@gmail.com";
+export { EMAIL } from "@/data/email";
 export const WHATSAPP_LABEL = "0857-5028-1871";
 export const WHATSAPP_URL = `https://wa.me/${WHATSAPP}`;
 

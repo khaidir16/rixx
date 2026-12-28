@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildMessage, buildWhatsAppUrl, validateOrder } from "../src/lib/order.ts";
+import { buildEmailUrl, buildMessage, buildWhatsAppUrl, validateOrder } from "../src/lib/order.ts";
 
 test("menyusun pesan lengkap dari isi nota", () => {
   const message = buildMessage({
@@ -39,4 +39,22 @@ test("meloloskan karakter khusus ke URL WhatsApp tanpa rusak", () => {
 
   assert.equal(url.origin + url.pathname, "https://wa.me/6285750281871");
   assert.equal(url.searchParams.get("text"), message);
+});
+
+test("menyertakan jawaban hanya untuk layanan yang dipilih", () => {
+  const message = buildMessage({
+    services: ["website"],
+    answers: { "website-jenis": "Toko online", "paper-target": "Scopus" },
+    detail: "Toko",
+  });
+
+  assert.match(message, /- Website \(jenis: Toko online\)\n/);
+  assert.doesNotMatch(message, /Scopus/);
+});
+
+test("menyusun tautan email dengan baris baru yang benar", () => {
+  const url = new URL(buildEmailUrl("Satu & dua\nTiga"));
+
+  assert.equal(url.pathname, "ammuparocca@gmail.com");
+  assert.equal(url.searchParams.get("body"), "Satu & dua\r\nTiga");
 });

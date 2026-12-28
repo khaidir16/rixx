@@ -1,17 +1,18 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { Fragment, useRef, useState } from "react";
 import type { FormEvent } from "react";
 
 import { useOrder } from "@/components/OrderProvider";
+import { ServiceQuestions } from "@/components/ServiceQuestions";
 import { WHATSAPP_LABEL, WHATSAPP_URL } from "@/data/contact";
 import { SERVICES } from "@/data/services";
 import type { ServiceId } from "@/data/services";
-import { buildMessage, buildWhatsAppUrl, validateOrder } from "@/lib/order";
+import { buildEmailUrl, buildMessage, buildWhatsAppUrl, validateOrder } from "@/lib/order";
 import type { OrderErrors } from "@/lib/order";
 
 export function OrderForm() {
-  const { draft, update, toggle } = useOrder();
+  const { draft, update, toggle, clear } = useOrder();
   const [errors, setErrors] = useState<OrderErrors>({});
   const [status, setStatus] = useState("");
   const firstServiceRef = useRef<HTMLInputElement>(null);
@@ -35,6 +36,19 @@ export function OrderForm() {
     if (!message) return;
     window.open(buildWhatsAppUrl(message), "_blank", "noopener");
     setStatus("WhatsApp dibuka di tab baru. Tekan kirim di sana. Kalau tidak terbuka, pakai tombol Salin pesan.");
+  }
+
+  function handleEmail() {
+    const message = prepareMessage();
+    if (!message) return;
+    window.location.href = buildEmailUrl(message);
+    setStatus("Aplikasi email dibuka dengan pesan Anda. Kalau tidak terbuka, pakai tombol Salin pesan.");
+  }
+
+  function handleClear() {
+    clear();
+    setErrors({});
+    setStatus("Nota sudah dikosongkan.");
   }
 
   async function handleCopy() {
@@ -95,17 +109,20 @@ export function OrderForm() {
         <fieldset aria-describedby="err-services">
           <legend>Layanan</legend>
           {SERVICES.map(({ id, orderLabel }, index) => (
-            <label className="baris" key={id}>
-              <input
-                ref={index === 0 ? firstServiceRef : undefined}
-                type="checkbox"
-                value={id}
-                checked={draft.services.includes(id)}
-                aria-invalid={Boolean(serviceError)}
-                onChange={() => handleToggle(id)}
-              />
-              <span>{orderLabel}</span>
-            </label>
+            <Fragment key={id}>
+              <label className="baris">
+                <input
+                  ref={index === 0 ? firstServiceRef : undefined}
+                  type="checkbox"
+                  value={id}
+                  checked={draft.services.includes(id)}
+                  aria-invalid={Boolean(serviceError)}
+                  onChange={() => handleToggle(id)}
+                />
+                <span>{orderLabel}</span>
+              </label>
+              {draft.services.includes(id) && <ServiceQuestions id={id} service={orderLabel} />}
+            </Fragment>
           ))}
         </fieldset>
         <p className="galat" id="err-services" role="alert">{serviceError}</p>
@@ -143,7 +160,9 @@ export function OrderForm() {
 
         <div className="nota__kaki">
           <button className="tombol" type="submit">Kirim lewat WhatsApp</button>
-          <button className="tombol tombol--garis" type="button" data-salin onClick={handleCopy}>Salin pesan</button>
+          <button className="tombol tombol--garis" type="button" data-perlu-js onClick={handleEmail}>Kirim lewat email</button>
+          <button className="tombol tombol--garis" type="button" data-perlu-js onClick={handleCopy}>Salin pesan</button>
+          <button className="kosongkan" type="button" data-perlu-js onClick={handleClear}>Kosongkan nota</button>
         </div>
         <p className="nota__status" role="status">{status}</p>
       </div>

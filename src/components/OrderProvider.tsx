@@ -3,7 +3,7 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 
-import { EMPTY_DRAFT, parseDraft } from "@/lib/draft";
+import { EMPTY_DRAFT, addRequestedService, parseDraft } from "@/lib/draft";
 import type { Draft } from "@/lib/draft";
 import type { ServiceId } from "@/data/services";
 
@@ -13,6 +13,7 @@ type OrderContextValue = {
   draft: Draft;
   update: (patch: Partial<Draft>) => void;
   toggle: (id: ServiceId) => void;
+  clear: () => void;
 };
 
 const OrderContext = createContext<OrderContextValue | null>(null);
@@ -39,7 +40,13 @@ export function OrderProvider({ children }: { children: ReactNode }) {
   const [isLoaded, setIsLoaded] = useState(false);
 
   useEffect(() => {
-    setDraft(loadDraft());
+    const loaded = addRequestedService(loadDraft(), location.search);
+    saveDraft(loaded);
+    setDraft(loaded);
+    // Parameter dibuang supaya layanan yang sudah dihapus tidak tercentang lagi saat dimuat ulang.
+    if (new URLSearchParams(location.search).has("layanan")) {
+      history.replaceState(history.state, "", `${location.pathname}${location.hash}`);
+    }
     setIsLoaded(true);
   }, []);
 
@@ -54,7 +61,9 @@ export function OrderProvider({ children }: { children: ReactNode }) {
       services: current.services.includes(id) ? current.services.filter((item) => item !== id) : [...current.services, id],
     }));
 
-  return <OrderContext value={{ draft, update, toggle }}>{children}</OrderContext>;
+  const clear = () => setDraft(EMPTY_DRAFT);
+
+  return <OrderContext value={{ draft, update, toggle, clear }}>{children}</OrderContext>;
 }
 
 export function useOrder(): OrderContextValue {
