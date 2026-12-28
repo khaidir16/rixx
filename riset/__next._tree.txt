@@ -1,5 +1,6 @@
-:HL["/rixx/_next/static/chunks/3y5-hnnafeohs.css","style"]
+:HL["/rixx/_next/static/chunks/0t4aekhyar2s5.css","style"]
 :HL["/rixx/_next/static/media/archivo_latin-s.p.1h4hl0m83hjjz.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
-2:[["children",{"s":"__PAGE__","h":160}]]
-1:[["children",{"s":"riset","h":96,"c":"$Q2"}]]
-0:{"b":"EPVCf2EsWIgSl7_XCWCZv","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+3:[["children",{"s":"__PAGE__","h":160}]]
+2:[["children",{"s":"riset","h":96,"c":"$Q3"}]]
+1:[["children",{"s":"(situs)","h":96,"c":"$Q2"}]]
+0:{"b":"dil5WA1mQWv6zexwkba7O","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
