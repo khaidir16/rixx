@@ -31,17 +31,18 @@
 .root :is(.panel, .reply) button[type] { min-height: 3.1rem; padding: 0.6rem 1.6rem; border: 0; background: var(--utama); color: #fff; font-weight: 700; cursor: pointer; }
 .root :is(.panel, .reply) button[type]:hover { background: var(--kedua); }
 
-.opening { position: relative; display: grid; grid-template-rows: auto minmax(21rem, 1fr); min-height: 100dvh; overflow: clip; background: linear-gradient(in oklab, var(--gelap), color-mix(in oklab, var(--gelap) 35%, var(--utama)) 22%, var(--utama) 44%, color-mix(in oklab, var(--utama) 55%, var(--emas)) 58%, var(--emas) 78%); color: #fff; }
+/* Kapal ikut mengecil di layar pendek, dan baris lautnya selalu cukup tinggi untuk memuatnya. */
+.opening { --kapal: clamp(11rem, min(44vw, 42svh), 23rem); --surya: calc(var(--kapal) * 0.82); position: relative; display: grid; grid-template-rows: auto minmax(calc(11.4rem + var(--kapal) * 0.73), 1fr); min-height: 100dvh; overflow: clip; background: linear-gradient(in oklab, var(--gelap), color-mix(in oklab, var(--gelap) 35%, var(--utama)) 22%, var(--utama) 44%, color-mix(in oklab, var(--utama) 55%, var(--emas)) 58%, var(--emas) 78%); color: #fff; }
 .greeting { position: relative; z-index: 2; padding: clamp(4.8rem, 10vh, 7rem) 1.25rem 0; }
 .opening h1 { margin: 0.8rem 0 1rem; font-size: clamp(3.6rem, 13vw, 9rem); line-height: 0.92; outline: none; text-shadow: 0 3px 0 var(--gelap); }
 .opening h1 span { color: var(--emas); }
 .date { font-size: 1.35rem; font-weight: 700; }
 .sea { position: relative; align-self: stretch; }
 .sea::after { content: ""; position: absolute; inset: auto 0 0; height: 10.4rem; background: var(--gelap); }
-.sun { position: absolute; left: 50%; bottom: 7.5rem; width: clamp(11rem, 32vw, 19rem); aspect-ratio: 1; margin-left: calc(clamp(11rem, 32vw, 19rem) / -2); border-radius: 50%; background: #fff3cf; box-shadow: 0 0 90px 30px rgb(255 243 207 / 0.55); }
-.boat { position: absolute; left: 50%; bottom: 9.8rem; width: clamp(13rem, 34vw, 23rem); margin-left: calc(clamp(13rem, 34vw, 23rem) / -2); transform-origin: 50% 90%; }
+.sun { position: absolute; left: 50%; bottom: 7.5rem; width: var(--surya); aspect-ratio: 1; margin-left: calc(var(--surya) / -2); border-radius: 50%; background: #fff3cf; box-shadow: 0 0 90px 30px rgb(255 243 207 / 0.55); }
+.boat { position: absolute; left: 50%; bottom: 9.8rem; width: var(--kapal); margin-left: calc(var(--kapal) / -2); transform-origin: 50% 90%; }
 .wave { position: absolute; left: 0; bottom: 10.3rem; width: 2400px; height: 26px; fill: var(--gelap); z-index: 1; }
-.wave + .wave { bottom: 10.9rem; fill: color-mix(in srgb, var(--gelap) 60%, var(--utama)); z-index: 0; left: -60px; }
+.wave + .wave { height: 38px; fill: color-mix(in srgb, var(--gelap) 60%, var(--utama)); z-index: 0; left: -60px; }
 .countdown { position: absolute; z-index: 2; inset: auto 0 5rem; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: min(100% - 2.5rem, 28rem); min-height: 4.6rem; margin: 0 auto; }
 .countdown div { display: flex; flex-direction: column; line-height: 1.3; }
 .countdown div + div { border-left: 1px solid rgb(255 255 255 / 0.35); }

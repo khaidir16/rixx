@@ -158,6 +158,18 @@ def check_invitation(page, url):
     assert "running" not in states, "gerak tetap berjalan setelah dijeda"
 
 
+def check_invitation_scene(page, url):
+    """Tanggal acara tidak boleh tertimpa kapal, termasuk di layar pendek dan ponsel miring."""
+    for width, height in ((320, 568), (375, 800), (844, 390), (1200, 630), (1366, 650), (1920, 1080)):
+        page.set_viewport_size({"width": width, "height": height})
+        page.goto(f"{url}contoh/undangan/", wait_until="networkidle")
+        page.get_by_role("button", name="Buka undangan").click()
+        page.evaluate("document.querySelector('main').getAnimations({ subtree: true }).forEach((a) => { a.cancel() })")
+        date = page.locator("main h1 + p").bounding_box()
+        boat = page.locator("main section").first.locator("svg").first.bounding_box()
+        assert date["y"] + date["height"] <= boat["y"], f"tanggal tertimpa kapal pada {width}x{height}"
+
+
 def check_order(page, url):
     page.set_viewport_size({"width": 390, "height": 844})
     page.goto(url, wait_until="networkidle")
@@ -231,6 +243,7 @@ def main():
             check_menu(page, url)
             check_order_link(page, url)
             check_invitation(page, url)
+            check_invitation_scene(page, url)
             check_pages(page, url)
             check_links(page, url)
             assert not problems, problems
