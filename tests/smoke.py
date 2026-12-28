@@ -11,6 +11,7 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parent.parent / "out"
 BASE_PATH = "/rixx"
 WIDTHS = (320, 375, 768, 1024, 1440, 1920)
+PAGES = ("layanan/pengetikan-makalah-laporan/", "layanan/pendampingan-paper/", "contoh/undangan/")
 
 
 class QuietHandler(http.server.SimpleHTTPRequestHandler):
@@ -56,6 +57,95 @@ def check_research(page, url):
         page.set_viewport_size({"width": width, "height": 900})
         overflow = page.evaluate("document.documentElement.scrollWidth - innerWidth")
         assert overflow <= 0, f"halaman riset melebar {overflow}px pada {width}px"
+
+
+def check_pages(page, url):
+    for path in PAGES:
+        page.goto(url + path, wait_until="networkidle")
+        assert page.locator("h1").count() == 1, f"{path} harus punya satu h1"
+        for width in WIDTHS:
+            page.set_viewport_size({"width": width, "height": 900})
+            overflow = page.evaluate("document.documentElement.scrollWidth - innerWidth")
+            assert overflow <= 0, f"{path} melebar {overflow}px pada {width}px"
+
+
+def check_links(page, url):
+    """Setiap tautan internal harus membuka halaman yang ada, dan hash-nya harus punya tujuan."""
+    queue, seen = [url], set()
+    while queue:
+        current = queue.pop()
+        response = page.goto(current, wait_until="load")
+        assert response.ok, f"{current} mengembalikan {response.status}"
+        for href in page.locator("a[href]").evaluate_all("els => els.map((el) => el.href)"):
+            target, _, fragment = href.partition("#")
+            if not target.startswith(url) or href in seen:
+                continue
+            seen.add(href)
+            target = target.partition("?")[0]
+            if fragment:
+                body = page.request.get(target).text()
+                assert f'id="{fragment}"' in body, f"{href} tidak punya tujuan"
+            elif target not in queue:
+                queue.append(target)
+
+
+def check_menu(page, url):
+    page.set_viewport_size({"width": 375, "height": 800})
+    page.goto(url, wait_until="networkidle")
+    menu = page.get_by_role("navigation", name="Navigasi ponsel")
+    page.locator(".menu summary").click()
+    menu.wait_for(state="visible")
+    page.keyboard.press("Escape")
+    menu.wait_for(state="hidden")
+    page.locator(".menu summary").click()
+    menu.get_by_role("link", name="Tanya jawab").click()
+    menu.wait_for(state="hidden")
+    assert page.evaluate("location.hash") == "#tanya"
+
+
+def check_order_link(page, url):
+    page.goto(f"{url}layanan/website/", wait_until="networkidle")
+    page.get_by_role("link", name="Pesan layanan ini").click()
+    page.wait_for_url("**/rixx/#nota")
+    website = page.locator("input[value=website]")
+    assert website.is_checked(), "tautan layanan tidak mencentang nota"
+    page.get_by_label("Jenis").select_option("Toko online")
+    page.fill("#kebutuhan", "Toko kue")
+    page.evaluate("navigator.clipboard.writeText = async (t) => { window.copied = t }")
+    page.get_by_role("button", name="Salin pesan").click()
+    assert "- Website (jenis: Toko online)" in page.evaluate("window.copied")
+
+    website.uncheck()
+    page.reload(wait_until="networkidle")
+    assert not website.is_checked(), "layanan yang dihapus tercentang lagi"
+    page.get_by_role("button", name="Kosongkan nota").click()
+    page.reload(wait_until="networkidle")
+    assert page.input_value("#kebutuhan") == ""
+
+
+def check_invitation(page, url):
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.goto(f"{url}contoh/undangan/?nama1=Ayu&nama2=%3Cb%3EBudi&tanggal=2099-02-14&untuk=Pak%20Ali", wait_until="networkidle")
+    assert page.get_by_text("Pak Ali", exact=True).is_visible()
+    page.get_by_role("button", name="Buka undangan").click()
+    title = page.locator("h1")
+    assert title.inner_text().split() == ["Ayu", "&", "<b>Budi"]
+    assert "14 Februari 2099" in page.locator("main").inner_text()
+    page.get_by_role("timer").wait_for()
+
+    with page.expect_download() as download:
+        page.get_by_role("button", name="Simpan ke kalender").click()
+    assert "DTSTART:20990214T000000Z" in Path(download.value.path()).read_text()
+
+    page.evaluate("window.open = (u) => { window.opened = u; return null; }")
+    page.get_by_label("Belum bisa hadir").check()
+    page.get_by_role("button", name="Kirim lewat WhatsApp").click()
+    text = parse_qs(urlparse(page.evaluate("window.opened")).query)["text"][0]
+    assert text == "Saya Pak Ali belum bisa hadir di pernikahan Ayu & <b>Budi."
+
+    page.locator("aside summary").click()
+    page.get_by_label("Nama pertama").fill("Sari")
+    assert title.inner_text().startswith("Sari")
 
 
 def check_order(page, url):
@@ -128,6 +218,11 @@ def main():
             check_order(page, url)
             check_draft(page, url)
             check_motion(browser, url)
+            check_menu(page, url)
+            check_order_link(page, url)
+            check_invitation(page, url)
+            check_pages(page, url)
+            check_links(page, url)
             assert not problems, problems
             browser.close()
     finally:
