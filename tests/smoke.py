@@ -144,8 +144,18 @@ def check_invitation(page, url):
     assert text == "Saya Pak Ali belum bisa hadir di pernikahan Ayu & <b>Budi."
 
     page.locator("aside summary").click()
-    page.get_by_label("Nama pertama").fill("Sari")
+    page.get_by_label("Mempelai pria").fill("Sari")
     assert title.inner_text().startswith("Sari")
+    page.get_by_label("Laut Losari").check()
+    assert page.locator("[data-warna=laut] h1").count() == 1
+
+    music = page.get_by_role("button", name="Musik")
+    assert music.get_attribute("aria-pressed") == "true", "musik tidak mulai saat undangan dibuka"
+    music.click()
+    assert music.get_attribute("aria-pressed") == "false"
+    page.get_by_role("button", name="Jeda gerak").click()
+    states = page.evaluate("document.querySelector('main').getAnimations({ subtree: true }).map((a) => a.playState)")
+    assert "running" not in states, "gerak tetap berjalan setelah dijeda"
 
 
 def check_order(page, url):
