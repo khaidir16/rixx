@@ -1,4 +1,4 @@
-export type ServiceId = "website" | "paper" | "mobile" | "data" | "belajar" | "undangan" | "lain";
+export type ServiceId = "website" | "paper" | "dokumen" | "mobile" | "data" | "belajar" | "undangan" | "lain";
 
 export type Service = {
   id: ServiceId;
@@ -22,6 +22,12 @@ export const SERVICES: readonly Service[] = [
     orderLabel: "Pendampingan paper SINTA/Scopus",
     description: "Bantuan metode, eksperimen, penyuntingan, dan format untuk naskah informatika yang menuju jurnal SINTA atau Scopus.",
     link: { label: "Lihat tahapannya", href: "#paper" },
+  },
+  {
+    id: "dokumen",
+    name: "Pengetikan, makalah, dan laporan",
+    orderLabel: "Ketik, makalah & laporan",
+    description: "Mengetik ulang dari foto atau tulisan tangan, serta merapikan makalah dan laporan dari bahan Anda, termasuk daftar isi, tabel, dan daftar pustaka. Bisa juga untuk proposal, surat, CV, dan slide presentasi.",
   },
   {
     id: "mobile",

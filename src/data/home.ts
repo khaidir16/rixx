@@ -17,6 +17,10 @@ export const QUESTIONS = [
     answer: "Angka itu harga awal untuk pekerjaan kecil. Kirim kebutuhan Anda lewat nota, lalu saya balas dengan harga untuk pekerjaan tersebut.",
   },
   {
+    question: "Apakah makalah bisa dibuatkan dari nol?",
+    answer: "Untuk tugas kuliah atau sekolah, isi dan gagasannya tetap dari Anda. Saya bantu mencari sumber, menyusun kerangka, mengetik, dan merapikan formatnya. Laporan kegiatan atau laporan kantor bisa saya susun dari data dan catatan yang Anda kirim.",
+  },
+  {
     question: "Apakah paper dijamin diterima jurnal?",
     answer: "Tidak. Keputusan terima atau tolak ada di editor dan reviewer. Bantuan saya sebatas menyiapkan naskah, eksperimen, dan berkas kiriman sebaik mungkin.",
   },
