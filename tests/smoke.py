@@ -1,0 +1,87 @@
+"""Uji browser. Jalankan dari akar repo: python3 tests/smoke.py [folder_screenshot]"""
+import functools
+import http.server
+import sys
+import threading
+from pathlib import Path
+from urllib.parse import parse_qs, urlparse
+
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parent.parent
+WIDTHS = (320, 375, 768, 1024, 1440, 1920)
+
+
+class QuietHandler(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+
+def check_layout(page, url, shots):
+    for width in WIDTHS:
+        page.set_viewport_size({"width": width, "height": 900})
+        page.goto(url, wait_until="networkidle")
+        overflow = page.evaluate("document.documentElement.scrollWidth - innerWidth")
+        assert overflow <= 0, f"halaman melebar {overflow}px pada {width}px"
+        if shots:
+            for image in page.locator("img").all():
+                image.scroll_into_view_if_needed()
+            page.wait_for_timeout(500)
+            page.evaluate("scrollTo(0, 0)")
+            page.wait_for_timeout(700)
+            page.screenshot(path=shots / f"{width}-atas.png")
+            page.screenshot(path=shots / f"{width}-penuh.png", full_page=True)
+
+
+def check_order(page, url):
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.goto(url, wait_until="networkidle")
+    page.evaluate("window.open = (u) => { window.opened = u; return null; }")
+
+    page.get_by_role("button", name="Kirim lewat WhatsApp").click()
+    assert page.locator("#err-services").inner_text() == "Pilih minimal satu layanan."
+    assert page.evaluate("window.opened") is None
+
+    pick = page.locator("[data-pilih=paper]")
+    pick.click()
+    assert page.locator("input[value=paper]").is_checked()
+    assert pick.get_attribute("aria-label").startswith("Hapus dari nota")
+    page.locator("[data-bar]").wait_for(state="visible")
+    page.get_by_role("link", name="Lanjut isi nota").click()
+    page.locator("[data-bar]").wait_for(state="hidden")
+
+    page.fill("#nama", "Rani")
+    page.fill("#kebutuhan", "Cek metode & format")
+    page.get_by_role("button", name="Kirim lewat WhatsApp").click()
+    target = urlparse(page.evaluate("window.opened"))
+    text = parse_qs(target.query)["text"][0]
+    assert target.netloc == "wa.me" and target.path == "/6285750281871"
+    assert "saya Rani" in text and "Pendampingan paper" in text and "metode & format" in text
+
+
+def main():
+    shots = Path(sys.argv[1]) if len(sys.argv) > 1 else None
+    handler = functools.partial(QuietHandler, directory=ROOT)
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    # Browser memutus unduhan saat berpindah halaman; galat jaringan nyata tercatat di `problems`.
+    server.handle_error = lambda *args: None
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    url = f"http://127.0.0.1:{server.server_port}/"
+    try:
+        with sync_playwright() as p:
+            browser = p.chromium.launch()
+            page = browser.new_page()
+            problems = []
+            page.on("console", lambda m: problems.append(m.text) if m.type == "error" else None)
+            page.on("pageerror", lambda e: problems.append(str(e)))
+            check_layout(page, url, shots)
+            check_order(page, url)
+            assert not problems, problems
+            browser.close()
+    finally:
+        server.shutdown()
+    print("lulus")
+
+
+if __name__ == "__main__":
+    main()
