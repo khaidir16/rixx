@@ -33,6 +33,20 @@ def check_layout(page, url, shots):
             page.screenshot(path=shots / f"{width}-penuh.png", full_page=True)
 
 
+def check_research(page, url):
+    page.goto(url, wait_until="networkidle")
+    links = page.locator(".riset a").evaluate_all("els => els.map((el) => el.href)")
+    assert links, "daftar riset di beranda kosong"
+    page.goto(f"{url}riset.html", wait_until="networkidle")
+    for link in links:
+        target = urlparse(link).fragment
+        assert page.locator(f"li[id='{target}']").count() == 1, f"riset #{target} tidak ada"
+    for width in WIDTHS:
+        page.set_viewport_size({"width": width, "height": 900})
+        overflow = page.evaluate("document.documentElement.scrollWidth - innerWidth")
+        assert overflow <= 0, f"riset.html melebar {overflow}px pada {width}px"
+
+
 def check_order(page, url):
     page.set_viewport_size({"width": 390, "height": 844})
     page.goto(url, wait_until="networkidle")
@@ -75,6 +89,7 @@ def main():
             page.on("console", lambda m: problems.append(m.text) if m.type == "error" else None)
             page.on("pageerror", lambda e: problems.append(str(e)))
             check_layout(page, url, shots)
+            check_research(page, url)
             check_order(page, url)
             assert not problems, problems
             browser.close()
