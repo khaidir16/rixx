@@ -1,5 +1,6 @@
 import { ExternalLink } from "@/components/ExternalLink";
-import { EMAIL, SOCIALS } from "@/data/contact";
+import { ShareButton } from "@/components/ShareButton";
+import { EMAIL, SITE_URL, SOCIALS } from "@/data/contact";
 import { sitePath } from "@/lib/paths";
 
 export function Footer() {
@@ -13,6 +14,7 @@ export function Footer() {
         ))}
       </ul>
       <p>© 2026 RIXX, Makassar</p>
+      <ShareButton url={SITE_URL} title="RIXX, jasa website, aplikasi, dan paper" label="Bagikan situs ini" />
     </footer>
   );
 }

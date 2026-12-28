@@ -1,9 +1,7 @@
-import type { Metadata } from "next";
-
 import { AbstractList } from "@/components/AbstractList";
 import { ExternalLink } from "@/components/ExternalLink";
 import { ScrollMotion } from "@/components/ScrollMotion";
-import { SITE_URL } from "@/data/contact";
+import { pageMetadata } from "@/lib/metadata";
 import { buildWhatsAppUrl } from "@/lib/order";
 import { sitePath } from "@/lib/paths";
 
@@ -11,19 +9,7 @@ const title = "Abstrak riset | RIXX";
 const description =
   "Abstrak tujuh naskah riset Muh. Khaidir Nur tentang risiko bencana, peringatan dini, kualitas udara, dan data survei global. Naskahnya belum terbit.";
 
-export const metadata: Metadata = {
-  title,
-  description,
-  alternates: { canonical: `${SITE_URL}riset/` },
-  openGraph: {
-    title,
-    description,
-    url: `${SITE_URL}riset/`,
-    type: "website",
-    locale: "id_ID",
-    images: `${SITE_URL}opengraph-image.png`,
-  },
-};
+export const metadata = pageMetadata({ title, description, path: "riset/" });
 
 export default function ResearchPage() {
   return (

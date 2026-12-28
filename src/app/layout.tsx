@@ -2,8 +2,6 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import type { ReactNode } from "react";
 
-import { Footer } from "@/components/Footer";
-import { Header } from "@/components/Header";
 import { SITE_URL } from "@/data/contact";
 
 import "./globals.css";
@@ -38,7 +36,7 @@ export const metadata: Metadata = {
   // Next.js menambahkan basePath sendiri, jadi cukup domainnya.
   metadataBase: new URL(new URL(SITE_URL).origin),
   referrer: "strict-origin-when-cross-origin",
-  openGraph: { type: "website", locale: "id_ID", siteName: "RIXX" },
+  appleWebApp: { title: "RIXX" },
   twitter: { card: "summary_large_image" },
 };
 
@@ -51,9 +49,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <meta httpEquiv="Content-Security-Policy" content={CSP} />
       </head>
       <body>
-        <Header />
         {children}
-        <Footer />
       </body>
     </html>
   );

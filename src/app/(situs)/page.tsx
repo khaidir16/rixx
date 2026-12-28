@@ -1,5 +1,4 @@
 import { Fragment } from "react";
-import type { Metadata } from "next";
 
 import portrait from "@/assets/khaidir.webp";
 import { ExternalLink } from "@/components/ExternalLink";
@@ -12,22 +11,18 @@ import { SocialIcon } from "@/components/SocialIcon";
 import { EMAIL, GITHUB_URL, PORTFOLIO_URL, SITE_URL, SOCIALS } from "@/data/contact";
 import { PAPER_STEPS, QUESTIONS } from "@/data/home";
 import { PAPERS } from "@/data/papers";
-import { SERVICES } from "@/data/services";
+import { SERVICES, servicePath } from "@/data/services";
 import type { Service } from "@/data/services";
 import { WORKS } from "@/data/works";
 import { WHATSAPP } from "@/lib/order";
+import { pageMetadata } from "@/lib/metadata";
 import { sitePath } from "@/lib/paths";
 
 const title = "RIXX | Jasa website, aplikasi, dan pendampingan paper informatika";
 const description =
   "Jasa pembuatan website, aplikasi Android dan iPhone, dasbor data, pengetikan makalah dan laporan, serta pendampingan paper informatika untuk jurnal SINTA dan Scopus. Mulai Rp100.000. Dikerjakan Khaidir di Makassar.";
 
-export const metadata: Metadata = {
-  title,
-  description,
-  alternates: { canonical: SITE_URL },
-  openGraph: { title, description, url: SITE_URL, type: "website", locale: "id_ID" },
-};
+export const metadata = pageMetadata({ title, description });
 
 const BUSINESS = {
   "@context": "https://schema.org",
@@ -45,7 +40,7 @@ const BUSINESS = {
 const HEADLINE = ["Jasa", "website,", "aplikasi,", "dan", "pendampingan", "paper", "informatika"];
 
 function ServiceLink({ link }: { link: NonNullable<Service["link"]> }) {
-  const isInternal = link.href.startsWith("#");
+  const isInternal = link.href.startsWith("/");
   return (
     <>
       {" "}
@@ -82,9 +77,9 @@ function Services() {
         <p>Semua mulai Rp100.000. Harga akhir mengikuti jumlah halaman, fitur, dan tenggat, dan disepakati di WhatsApp sebelum pengerjaan dimulai.</p>
       </div>
       <ul className="daftar">
-        {SERVICES.map(({ id, name, description: text, link }) => (
+        {SERVICES.map(({ id, slug, name, description: text, link }) => (
           <li key={id}>
-            <h3>{name}</h3>
+            <h3><a href={servicePath({ slug })}>{name}</a></h3>
             <p>{text}{link && <ServiceLink link={link} />}</p>
             <PickButton id={id} name={name} />
           </li>
