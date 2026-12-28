@@ -84,6 +84,30 @@ def check_order(page, url):
     assert "saya Rani" in text and "Pendampingan paper" in text and "metode & format" in text
 
 
+def check_draft(page, url):
+    page.goto(f"{url}riset/", wait_until="networkidle")
+    page.goto(url, wait_until="networkidle")
+    assert page.input_value("#nama") == "Rani", "draf nota hilang setelah pindah halaman"
+    assert page.locator("input[value=paper]").is_checked()
+
+
+def check_motion(browser, url):
+    page = browser.new_page(viewport={"width": 1280, "height": 800})
+    page.goto(url, wait_until="networkidle")
+    assert page.locator("[data-gerak=tunggu]").count() > 0, "animasi gulir tidak aktif"
+    height = page.evaluate("document.documentElement.scrollHeight")
+    for top in range(0, height, 400):
+        page.evaluate("(y) => scrollTo({ top: y, behavior: 'instant' })", top)
+        page.wait_for_timeout(120)
+    assert page.locator("[data-gerak=tunggu]").count() == 0, "ada bagian yang tetap tersembunyi"
+    page.close()
+
+    page = browser.new_page(reduced_motion="reduce")
+    page.goto(url, wait_until="networkidle")
+    assert page.locator("[data-gerak]").count() == 0, "animasi tetap aktif saat gerak dikurangi"
+    page.close()
+
+
 def main():
     shots = Path(sys.argv[1]) if len(sys.argv) > 1 else None
     handler = functools.partial(QuietHandler, directory=ROOT)
@@ -102,6 +126,8 @@ def main():
             check_layout(page, url, shots)
             check_research(page, url)
             check_order(page, url)
+            check_draft(page, url)
+            check_motion(browser, url)
             assert not problems, problems
             browser.close()
     finally:
