@@ -11,27 +11,18 @@ import { buildMessage, buildWhatsAppUrl, validateOrder } from "@/lib/order";
 import type { OrderErrors } from "@/lib/order";
 
 export function OrderForm() {
-  const { selected, toggle } = useOrder();
+  const { draft, update, toggle } = useOrder();
   const [errors, setErrors] = useState<OrderErrors>({});
   const [status, setStatus] = useState("");
-  const formRef = useRef<HTMLFormElement>(null);
   const firstServiceRef = useRef<HTMLInputElement>(null);
   const detailRef = useRef<HTMLTextAreaElement>(null);
 
-  const serviceError = selected.length === 0 ? errors.services : undefined;
+  const serviceError = draft.services.length === 0 ? errors.services : undefined;
 
   function prepareMessage(): string | null {
-    if (!formRef.current) return null;
-    const data = new FormData(formRef.current);
-    const order = {
-      name: String(data.get("nama") ?? ""),
-      services: selected,
-      detail: String(data.get("text") ?? ""),
-      deadline: String(data.get("tenggat") ?? ""),
-    };
-    const found = validateOrder(order);
+    const found = validateOrder(draft);
     setErrors(found);
-    if (!found.services && !found.detail) return buildMessage(order);
+    if (!found.services && !found.detail) return buildMessage(draft);
 
     setStatus("");
     (found.services ? firstServiceRef : detailRef).current?.focus();
@@ -62,9 +53,13 @@ export function OrderForm() {
     toggle(id);
   }
 
+  function handleDetailChange(detail: string) {
+    setErrors(({ services }) => ({ services }));
+    update({ detail });
+  }
+
   return (
     <form
-      ref={formRef}
       className="nota"
       id="nota"
       action={WHATSAPP_URL}
@@ -86,7 +81,15 @@ export function OrderForm() {
 
         <div className="isian">
           <label htmlFor="nama">Nama</label>
-          <input id="nama" name="nama" type="text" autoComplete="name" maxLength={80} />
+          <input
+            id="nama"
+            name="nama"
+            type="text"
+            autoComplete="name"
+            maxLength={80}
+            value={draft.name}
+            onChange={(event) => update({ name: event.target.value })}
+          />
         </div>
 
         <fieldset aria-describedby="err-services">
@@ -97,7 +100,7 @@ export function OrderForm() {
                 ref={index === 0 ? firstServiceRef : undefined}
                 type="checkbox"
                 value={id}
-                checked={selected.includes(id)}
+                checked={draft.services.includes(id)}
                 aria-invalid={Boolean(serviceError)}
                 onChange={() => handleToggle(id)}
               />
@@ -119,14 +122,23 @@ export function OrderForm() {
             aria-invalid={Boolean(errors.detail)}
             aria-describedby="err-detail"
             placeholder="Contoh: website profil usaha, 4 halaman"
-            onChange={() => errors.detail && setErrors(({ services }) => ({ services }))}
+            value={draft.detail}
+            onChange={(event) => handleDetailChange(event.target.value)}
           />
         </div>
         <p className="galat" id="err-detail" role="alert">{errors.detail}</p>
 
         <div className="isian">
           <label htmlFor="tenggat">Tenggat</label>
-          <input id="tenggat" name="tenggat" type="text" maxLength={60} placeholder="Boleh dikosongkan" />
+          <input
+            id="tenggat"
+            name="tenggat"
+            type="text"
+            maxLength={60}
+            placeholder="Boleh dikosongkan"
+            value={draft.deadline}
+            onChange={(event) => update({ deadline: event.target.value })}
+          />
         </div>
 
         <div className="nota__kaki">

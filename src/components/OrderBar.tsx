@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { useOrder } from "@/components/OrderProvider";
 
 export function OrderBar() {
-  const { selected } = useOrder();
+  const count = useOrder().draft.services.length;
   const [isFormVisible, setIsFormVisible] = useState(true);
 
   useEffect(() => {
@@ -16,11 +16,11 @@ export function OrderBar() {
     return () => observer.disconnect();
   }, []);
 
-  if (isFormVisible || selected.length === 0) return null;
+  if (isFormVisible || count === 0) return null;
 
   return (
     <aside className="bar" aria-label="Isi nota">
-      <span role="status">{selected.length} layanan di nota</span>
+      <span role="status">{count} layanan di nota</span>
       <a className="tombol" href="#nota">Lanjut isi nota</a>
     </aside>
   );
