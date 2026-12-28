@@ -1,5 +1,5 @@
+import { Fragment } from "react";
 import type { Metadata } from "next";
-import Link from "next/link";
 
 import portrait from "@/assets/khaidir.webp";
 import { ExternalLink } from "@/components/ExternalLink";
@@ -7,6 +7,7 @@ import { OrderBar } from "@/components/OrderBar";
 import { OrderForm } from "@/components/OrderForm";
 import { OrderProvider } from "@/components/OrderProvider";
 import { PickButton } from "@/components/PickButton";
+import { ScrollMotion } from "@/components/ScrollMotion";
 import { SocialIcon } from "@/components/SocialIcon";
 import { EMAIL, GITHUB_URL, PORTFOLIO_URL, SITE_URL, SOCIALS } from "@/data/contact";
 import { PAPER_STEPS, QUESTIONS } from "@/data/home";
@@ -15,10 +16,11 @@ import { SERVICES } from "@/data/services";
 import type { Service } from "@/data/services";
 import { WORKS } from "@/data/works";
 import { WHATSAPP } from "@/lib/order";
+import { sitePath } from "@/lib/paths";
 
 const title = "RIXX | Jasa website, aplikasi, dan pendampingan paper informatika";
 const description =
-  "Jasa pembuatan website, aplikasi Android dan iPhone, dasbor data, serta pendampingan paper informatika untuk jurnal SINTA dan Scopus. Mulai Rp100.000. Dikerjakan Khaidir di Makassar.";
+  "Jasa pembuatan website, aplikasi Android dan iPhone, dasbor data, pengetikan makalah dan laporan, serta pendampingan paper informatika untuk jurnal SINTA dan Scopus. Mulai Rp100.000. Dikerjakan Khaidir di Makassar.";
 
 export const metadata: Metadata = {
   title,
@@ -40,6 +42,8 @@ const BUSINESS = {
   founder: { "@type": "Person", name: "Muh. Khaidir Nur", url: PORTFOLIO_URL },
 };
 
+const HEADLINE = ["Jasa", "website,", "aplikasi,", "dan", "pendampingan", "paper", "informatika"];
+
 function ServiceLink({ link }: { link: NonNullable<Service["link"]> }) {
   const isInternal = link.href.startsWith("#");
   return (
@@ -55,7 +59,11 @@ function Hero() {
   return (
     <section className="hero" aria-labelledby="judul">
       <div className="hero__teks">
-        <h1 id="judul">Jasa website, aplikasi, dan pendampingan paper informatika</h1>
+        <h1 id="judul">
+          {HEADLINE.map((word, index) => (
+            <Fragment key={word}><span className={`kata kata--${index + 1}`}>{word}</span>{" "}</Fragment>
+          ))}
+        </h1>
         <p className="hero__lead">
           Dikerjakan langsung oleh Khaidir, pengembang web dan mobile di Makassar. Pilih layanan di nota, tulis kebutuhan Anda, lalu kirim lewat WhatsApp.
         </p>
@@ -106,7 +114,7 @@ function PaperSupport() {
           </div>
           <ul>
             {PAPERS.map(({ id, title: name }) => (
-              <li key={id}><Link href={`/riset/#${id}`}>{name}</Link></li>
+              <li key={id}><a href={sitePath(`/riset/#${id}`)}>{name}</a></li>
             ))}
           </ul>
         </div>
@@ -193,6 +201,7 @@ export default function HomePage() {
         <Questions />
       </main>
       <OrderBar />
+      <ScrollMotion />
     </OrderProvider>
   );
 }

@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 
 import { AbstractList } from "@/components/AbstractList";
 import { ExternalLink } from "@/components/ExternalLink";
+import { ScrollMotion } from "@/components/ScrollMotion";
 import { SITE_URL } from "@/data/contact";
 import { buildWhatsAppUrl } from "@/lib/order";
+import { sitePath } from "@/lib/paths";
 
 const title = "Abstrak riset | RIXX";
 const description =
@@ -35,10 +36,11 @@ export default function ResearchPage() {
       <section className="riset-isi" aria-label="Daftar abstrak">
         <AbstractList />
         <p className="riset-ajak">
-          Sedang mengerjakan riset serupa? <Link href="/#paper">Lihat pendampingan paper</Link> atau{" "}
+          Sedang mengerjakan riset serupa? <a href={sitePath("/#paper")}>Lihat pendampingan paper</a> atau{" "}
           <ExternalLink href={buildWhatsAppUrl("Halo RIXX, saya mau bertanya tentang riset Anda.")}>tanya lewat WhatsApp</ExternalLink>.
         </p>
       </section>
+      <ScrollMotion />
     </main>
   );
 }
