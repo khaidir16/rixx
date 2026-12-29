@@ -1,5 +1,5 @@
-:HL["/rixx/_next/static/chunks/0gaktiwl2e2qr.css","style"]
+:HL["/rixx/_next/static/chunks/03qnfxvvoavh3.css","style"]
 :HL["/rixx/_next/static/media/archivo_latin-s.p.1h4hl0m83hjjz.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"(situs)","h":96,"c":"$Q2"}]]
-0:{"b":"oBvhmDniGmia0PqAILOMz","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"K1sh4-l7GcgYcOUzLxNGu","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
