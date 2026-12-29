@@ -1,8 +1,10 @@
 """Uji browser untuk hasil build di out/. Jalankan: npm run test:browser"""
 import functools
 import http.server
+import io
 import sys
 import threading
+import wave
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
@@ -144,7 +146,7 @@ def check_invitation(page, url):
     assert text == "Saya Pak Ali belum bisa hadir di pernikahan Ayu & <b>Budi."
 
     page.locator("aside summary").click()
-    page.get_by_label("Mempelai pria").fill("Sari")
+    page.get_by_label("Mempelai pria", exact=True).fill("Sari")
     assert title.inner_text().startswith("Sari")
     page.get_by_label("Laut Losari").check()
     assert page.locator("[data-warna=laut] h1").count() == 1
@@ -156,6 +158,115 @@ def check_invitation(page, url):
     page.get_by_role("button", name="Jeda gerak").click()
     states = page.evaluate("document.querySelector('main').getAnimations({ subtree: true }).map((a) => a.playState)")
     assert "running" not in states, "gerak tetap berjalan setelah dijeda"
+
+
+def make_song(seconds):
+    output = io.BytesIO()
+    with wave.open(output, "wb") as song:
+        song.setnchannels(1)
+        song.setsampwidth(2)
+        song.setframerate(8000)
+        song.writeframes(b"\x00\x10" * 8000 * seconds)
+    return output.getvalue()
+
+
+def check_invitation_media(browser, url):
+    page = browser.new_page(viewport={"width": 390, "height": 844})
+    problems = []
+    page.on("console", lambda m: problems.append(m.text) if m.type == "error" else None)
+    page.on("pageerror", lambda e: problems.append(str(e)))
+    page.add_init_script("""
+        window.played = [];
+        const start = AudioBufferSourceNode.prototype.start;
+        AudioBufferSourceNode.prototype.start = function (...args) {
+            window.played.push(Math.round(this.buffer.duration));
+            return start.apply(this, args);
+        };
+        window.delay = 0;
+        const slow = (owner, name) => {
+            const original = owner[name];
+            owner[name] = async function (...args) {
+                await new Promise((resolve) => setTimeout(resolve, window.delay));
+                return original.apply(this, args);
+            };
+        };
+        slow(AudioContext.prototype, "decodeAudioData");
+        slow(window, "createImageBitmap");
+    """)
+    status = page.locator("aside p[role=status]")
+    played = lambda count: page.wait_for_function("(n) => window.played.length === n", arg=count)
+
+    def open_invitation():
+        page.goto(f"{url}contoh/undangan/?lagu=mars", wait_until="networkidle")
+        page.get_by_role("button", name="Buka undangan").click()
+        page.locator("aside summary").click()
+
+    open_invitation()
+    song = page.get_by_label("Lagu", exact=True)
+    assert song.input_value() == "mars", "lagu dari tautan tidak dipakai"
+    played(1)
+    song.select_option("kanon")
+    played(2)
+    durations = page.evaluate("window.played")
+    assert durations[0] != durations[1], "lagu tidak berganti"
+
+    page.get_by_label("Pakai lagu sendiri").set_input_files({"name": "rusak.mp3", "mimeType": "audio/mpeg", "buffer": b"bukan lagu"})
+    page.get_by_text("Lagu ini tidak bisa dibaca").wait_for()
+    assert song.input_value() == "kanon", "lagu rusak menggantikan pilihan sebelumnya"
+    page.get_by_label("Pakai lagu sendiri").set_input_files({"name": "lagu kami.wav", "mimeType": "audio/wav", "buffer": make_song(7)})
+    page.get_by_text("Lagu Anda sudah terpasang").wait_for()
+    assert page.evaluate("window.played.at(-1)") == 7
+
+    photo = {"name": "foto.png", "mimeType": "image/png", "buffer": page.screenshot()}
+    page.get_by_label("Foto mempelai pria").set_input_files(photo)
+    page.get_by_role("img", name="Foto Raka").wait_for(state="attached")
+    page.get_by_label("Foto mempelai wanita").set_input_files({**photo, "buffer": b"bukan foto"})
+    page.get_by_text("1 foto tidak bisa dibaca").wait_for()
+    page.get_by_label("Foto galeri").set_input_files([photo] * 8)
+    page.get_by_text("paling banyak 6 foto").wait_for()
+    assert page.get_by_label("Foto galeri").is_disabled()
+    for width in WIDTHS:
+        page.set_viewport_size({"width": width, "height": 900})
+        overflow = page.evaluate("document.documentElement.scrollWidth - innerWidth")
+        assert overflow <= 0, f"undangan berfoto melebar {overflow}px pada {width}px"
+
+    open_invitation()
+    played(1)
+    assert page.evaluate("window.played") == [7], "lagu sendiri hilang setelah dimuat ulang"
+    gallery = page.locator("section[aria-labelledby=judul-galeri] img")
+    gallery.nth(5).wait_for(state="attached")
+    assert gallery.evaluate_all("els => els.every((el) => el.complete && el.naturalWidth > 0)")
+
+    page.get_by_role("button", name="Hapus semua foto").click()
+    status.get_by_text("Semua foto sudah dihapus").wait_for()
+    assert page.locator("section[aria-labelledby=judul-galeri]").count() == 0
+    song.select_option("ode")
+    played(2)
+    page.evaluate("window.delay = 700")
+    page.get_by_label("Pakai lagu sendiri").set_input_files({"name": "batal.wav", "mimeType": "audio/wav", "buffer": make_song(9)})
+    song.select_option("kanon")
+    page.get_by_label("Foto mempelai pria").set_input_files(photo)
+    page.get_by_role("img", name="Foto Raka").wait_for(state="attached")
+    page.get_by_label("Foto mempelai pria").set_input_files(photo)
+    page.get_by_role("button", name="Hapus semua foto").click()
+    page.wait_for_timeout(1500)
+    assert song.input_value() == "kanon" and 9 not in page.evaluate("window.played"), "lagu yang dibatalkan tetap terpasang"
+    assert page.get_by_role("img", name="Foto Raka").count() == 0, "foto muncul lagi setelah dihapus"
+
+    music = page.get_by_role("button", name="Musik")
+    music.click()
+    page.get_by_label("Pakai lagu sendiri").set_input_files({"name": "rusak.mp3", "mimeType": "audio/mpeg", "buffer": b"bukan lagu"})
+    page.get_by_text("Lagu ini tidak bisa dibaca").wait_for()
+    assert music.get_attribute("aria-pressed") == "false", "berkas rusak menyalakan musik yang dijeda"
+
+    open_invitation()
+    assert page.get_by_role("img", name="Foto Raka").count() == 0
+    assert song.input_value() == "mars"
+    page.add_init_script("IDBFactory.prototype.open = () => { throw new Error('diblokir') }")
+    open_invitation()
+    page.get_by_text("Browser ini tidak bisa menyimpannya").wait_for()
+    assert not problems, problems
+    page.close()
 
 
 def check_invitation_scene(page, url):
@@ -244,6 +355,7 @@ def main():
             check_order_link(page, url)
             check_invitation(page, url)
             check_invitation_scene(page, url)
+            check_invitation_media(browser, url)
             check_pages(page, url)
             check_links(page, url)
             assert not problems, problems
