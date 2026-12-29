@@ -26,7 +26,7 @@ const CSP = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data:",
+  "img-src 'self' data: blob:",
   "form-action https://wa.me https://api.whatsapp.com",
   "object-src 'none'",
   "base-uri 'self'",

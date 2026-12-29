@@ -11,14 +11,14 @@ import { sitePath } from "@/lib/paths";
 
 import styles from "./invitation.module.css";
 
-type Props = { value: Invitation; onChange: (value: Invitation) => void; children: ReactNode };
+type Props = { value: Invitation; onChange: (value: Invitation) => void; controls: ReactNode; children: ReactNode };
 
-export function InvitationEditor({ value, onChange, children }: Props) {
+export function InvitationEditor({ value, onChange, controls, children }: Props) {
   const url = `${SITE_URL}contoh/undangan/?${invitationQuery(value)}`;
 
   return (
     <aside className={styles.editor} aria-label="Coba contoh undangan">
-      {children}
+      {controls}
       <details>
         <summary>Ini contoh, ubah isinya</summary>
         <div className={styles.fields}>
@@ -44,6 +44,7 @@ export function InvitationEditor({ value, onChange, children }: Props) {
             </label>
           ))}
         </fieldset>
+        {children}
         <div className={styles.actions}>
           <ShareButton url={url} title={`Contoh undangan ${value.first} & ${value.second}`} label="Bagikan contoh ini" />
           <a href={sitePath("/?layanan=undangan-digital#nota")}>Pesan undangan</a>

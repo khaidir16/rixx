@@ -6,12 +6,15 @@ import { ExternalLink } from "@/components/ExternalLink";
 import { EVENTS, STORY, VENUE, VENUE_MAP } from "@/data/invitation";
 import { DEFAULT_INVITATION, buildCalendar, formatDate, parseInvitation, shiftDate } from "@/lib/invitation";
 
+import { BlobImage } from "./BlobImage";
 import { Countdown } from "./Countdown";
 import { InvitationEditor } from "./InvitationEditor";
+import { MediaEditor } from "./MediaEditor";
 import { Bride, Groom } from "./Portraits";
 import { ReplyForm } from "./ReplyForm";
 import { ControlIcon, Jasmine, Petals, Pinisi, Wave } from "./Scenery";
 import { useMusic } from "./use-music";
+import { useOwnMedia } from "./use-own-media";
 import styles from "./invitation.module.css";
 
 function Names({ first, second }: { first: string; second: string }) {
@@ -24,6 +27,7 @@ export function Invitation() {
   const [isReady, setIsReady] = useState(false);
   const [isStill, setIsStill] = useState(false);
   const music = useMusic();
+  const { media, isLoaded, isRemembered, update } = useOwnMedia();
   const titleRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
@@ -35,9 +39,11 @@ export function Invitation() {
     if (isOpen) titleRef.current?.focus({ preventScroll: true });
   }, [isOpen]);
 
+  const track = media.song ?? invitation.song;
+
   function handleOpen() {
     setIsOpen(true);
-    void music.play();
+    void music.play(track);
   }
 
   function handleSaveDate() {
@@ -50,7 +56,7 @@ export function Invitation() {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
-  const { first, second, date, guest, theme } = invitation;
+  const { first, second, date, guest, theme, song } = invitation;
 
   return (
     <div className={styles.root} data-terbuka={isOpen} data-warna={theme} data-diam={isStill}>
@@ -62,7 +68,7 @@ export function Invitation() {
           <p>Undangan pernikahan</p>
           <p className={styles.coverNames}><Names first={first} second={second} /></p>
           <p>Kepada Yth.<br /><strong>{guest || "Bapak/Ibu/Saudara/i"}</strong></p>
-          <button type="button" onClick={handleOpen}>Buka undangan</button>
+          <button type="button" disabled={isReady && !isLoaded} onClick={handleOpen}>Buka undangan</button>
           <p className={styles.hint}>Musik akan diputar</p>
         </div>
       </section>
@@ -86,12 +92,16 @@ export function Invitation() {
 
         <section className={styles.couple} aria-label="Mempelai">
           <figure data-muncul>
-            <div className={styles.arch}><Groom /></div>
+            <div className={styles.arch}>
+              {media.groom ? <BlobImage className={styles.photo} blob={media.groom} alt={`Foto ${first}`} /> : <Groom />}
+            </div>
             <figcaption><strong>{first}</strong>Putra Bapak Contoh dan Ibu Contoh</figcaption>
           </figure>
           <Jasmine className={styles.between} />
           <figure data-muncul>
-            <div className={styles.arch}><Bride /></div>
+            <div className={styles.arch}>
+              {media.bride ? <BlobImage className={styles.photo} blob={media.bride} alt={`Foto ${second}`} /> : <Bride />}
+            </div>
             <figcaption><strong>{second}</strong>Putri Bapak Contoh dan Ibu Contoh</figcaption>
           </figure>
         </section>
@@ -126,6 +136,17 @@ export function Invitation() {
           </div>
         </section>
 
+        {media.gallery.length > 0 && (
+          <section className={styles.gallery} aria-labelledby="judul-galeri">
+            <h2 id="judul-galeri">Galeri</h2>
+            <ul>
+              {media.gallery.map(({ id, blob }, index) => (
+                <li key={id}><BlobImage blob={blob} alt={`Foto galeri ${index + 1}`} /></li>
+              ))}
+            </ul>
+          </section>
+        )}
+
         <section className={styles.confirm} aria-labelledby="judul-hadir">
           <div className={styles.card}>
             <h2 id="judul-hadir">Konfirmasi kehadiran</h2>
@@ -141,15 +162,28 @@ export function Invitation() {
       </main>
 
       {isOpen && (
-        <InvitationEditor value={invitation} onChange={setInvitation}>
-          <div className={styles.controls}>
-            <button type="button" aria-label="Musik" aria-pressed={music.isPlaying} onClick={() => void (music.isPlaying ? music.pause() : music.play())}>
-              <ControlIcon name={music.isPlaying ? "music" : "muted"} />
-            </button>
-            <button type="button" aria-label="Jeda gerak" aria-pressed={isStill} onClick={() => setIsStill(!isStill)}>
-              <ControlIcon name={isStill ? "resume" : "pause"} />
-            </button>
-          </div>
+        <InvitationEditor
+          value={invitation}
+          onChange={setInvitation}
+          controls={
+            <div className={styles.controls}>
+              <button type="button" aria-label="Musik" aria-pressed={music.isPlaying} onClick={() => void (music.isPlaying ? music.pause() : music.play(track))}>
+                <ControlIcon name={music.isPlaying ? "music" : "muted"} />
+              </button>
+              <button type="button" aria-label="Jeda gerak" aria-pressed={isStill} onClick={() => setIsStill(!isStill)}>
+                <ControlIcon name={isStill ? "resume" : "pause"} />
+              </button>
+            </div>
+          }
+        >
+          <MediaEditor
+            song={song}
+            onSongChange={(next) => setInvitation((current) => ({ ...current, song: next }))}
+            media={media}
+            isRemembered={isRemembered}
+            onMediaChange={update}
+            onPlay={music.play}
+          />
         </InvitationEditor>
       )}
     </div>
