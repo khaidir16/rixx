@@ -1,11 +1,12 @@
 import { notFound } from "next/navigation";
 
 import { ExternalLink } from "@/components/ExternalLink";
+import { PriceTag } from "@/components/PriceTag";
 import { ScrollMotion } from "@/components/ScrollMotion";
 import { ShareButton } from "@/components/ShareButton";
 import { SITE_URL } from "@/data/contact";
 import { SERVICE_DETAILS } from "@/data/service-details";
-import { SERVICES, orderPath, servicePath } from "@/data/services";
+import { SERVICES, STARTING_PRICE, formatPrice, orderPath, servicePath } from "@/data/services";
 import { pageMetadata } from "@/lib/metadata";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -20,13 +21,13 @@ async function findService(params: Props["params"]) {
 }
 
 export async function generateMetadata({ params }: Props) {
-  const { id, slug, name } = await findService(params);
-  return pageMetadata({ title: `Jasa ${name.toLowerCase()} | RIXX`, description: `${SERVICE_DETAILS[id].lead} Mulai Rp100.000.`, path: `layanan/${slug}/` });
+  const { id, slug, name, price = STARTING_PRICE } = await findService(params);
+  return pageMetadata({ title: `Jasa ${name.toLowerCase()} | RIXX`, description: `${SERVICE_DETAILS[id].lead} ${formatPrice(price)}.`, path: `layanan/${slug}/` });
 }
 
 export default async function ServicePage({ params }: Props) {
   const service = await findService(params);
-  const { id, slug, name, link } = service;
+  const { id, slug, name, link, price = STARTING_PRICE } = service;
   const { lead, work, prepare } = SERVICE_DETAILS[id];
 
   return (
@@ -37,7 +38,8 @@ export default async function ServicePage({ params }: Props) {
           <p>{lead}</p>
         </div>
         <div className="jasa-pesan">
-          <p>Mulai <strong>Rp100.000</strong></p>
+          <PriceTag price={price} />
+          {price.note && <p>{price.note}</p>}
           <a className="tombol" href={orderPath(service)}>Pesan layanan ini</a>
           <ShareButton url={`${SITE_URL}layanan/${slug}/`} title={`Jasa ${name.toLowerCase()} | RIXX`} />
         </div>

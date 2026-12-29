@@ -2,12 +2,25 @@ import { sitePath } from "../lib/paths.ts";
 
 export type ServiceId = "website" | "paper" | "dokumen" | "mobile" | "data" | "belajar" | "undangan" | "lain";
 
+export type Price = { prefix: string; amount: string; unit?: string; note?: string };
+
+export const STARTING_PRICE: Price = { prefix: "Mulai", amount: "Rp100.000" };
+export const TYPING_PRICE: Price = {
+  prefix: "Ketik",
+  amount: "Rp5.000",
+  unit: "per halaman",
+  note: "Tarif ini untuk mengetik. Penyusunan laporan dari data, CV, dan slide dihitung menurut isinya.",
+};
+
+export const formatPrice = ({ prefix, amount, unit }: Price) => [prefix, amount, unit].filter(Boolean).join(" ");
+
 export type Service = {
   id: ServiceId;
   slug: string;
   name: string;
   orderLabel: string;
   description: string;
+  price?: Price;
   link?: { before?: string; label: string; href: string };
 };
 
@@ -34,6 +47,7 @@ export const SERVICES: readonly Service[] = [
     name: "Pengetikan, makalah, dan laporan",
     orderLabel: "Ketik, makalah & laporan",
     description: "Mengetik ulang dari foto atau tulisan tangan, serta merapikan makalah dan laporan dari bahan Anda, termasuk daftar isi, tabel, dan daftar pustaka. Bisa juga untuk proposal, surat, CV, dan slide presentasi.",
+    price: TYPING_PRICE,
   },
   {
     id: "mobile",

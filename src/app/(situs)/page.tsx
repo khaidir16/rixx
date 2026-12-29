@@ -6,12 +6,13 @@ import { OrderBar } from "@/components/OrderBar";
 import { OrderForm } from "@/components/OrderForm";
 import { OrderProvider } from "@/components/OrderProvider";
 import { PickButton } from "@/components/PickButton";
+import { PriceTag } from "@/components/PriceTag";
 import { ScrollMotion } from "@/components/ScrollMotion";
 import { SocialIcon } from "@/components/SocialIcon";
 import { EMAIL, GITHUB_URL, PORTFOLIO_URL, SITE_URL, SOCIALS } from "@/data/contact";
 import { PAPER_STEPS, QUESTIONS } from "@/data/home";
 import { PAPERS } from "@/data/papers";
-import { SERVICES, servicePath } from "@/data/services";
+import { SERVICES, STARTING_PRICE, TYPING_PRICE, servicePath } from "@/data/services";
 import type { Service } from "@/data/services";
 import { WORKS } from "@/data/works";
 import { WHATSAPP } from "@/lib/order";
@@ -20,7 +21,7 @@ import { sitePath } from "@/lib/paths";
 
 const title = "RIXX | Jasa website, aplikasi, dan pendampingan paper informatika";
 const description =
-  "Jasa pembuatan website, aplikasi Android dan iPhone, dasbor data, pengetikan makalah dan laporan, serta pendampingan paper informatika untuk jurnal SINTA dan Scopus. Mulai Rp100.000. Dikerjakan Khaidir di Makassar.";
+  "Jasa pembuatan website, aplikasi Android dan iPhone, dasbor data, pengetikan makalah dan laporan, serta pendampingan paper informatika untuk jurnal SINTA dan Scopus. Ketik Rp5.000 per halaman, jasa lain mulai Rp100.000. Dikerjakan Khaidir di Makassar.";
 
 export const metadata = pageMetadata({ title, description });
 
@@ -31,7 +32,7 @@ const BUSINESS = {
   url: SITE_URL,
   telephone: `+${WHATSAPP}`,
   email: EMAIL,
-  priceRange: "Mulai Rp100.000",
+  priceRange: `Mulai ${TYPING_PRICE.amount}`,
   sameAs: SOCIALS.filter(({ icon }) => icon !== "whatsapp").map(({ href }) => href),
   address: { "@type": "PostalAddress", addressLocality: "Makassar", addressCountry: "ID" },
   founder: { "@type": "Person", name: "Muh. Khaidir Nur", url: PORTFOLIO_URL },
@@ -62,7 +63,10 @@ function Hero() {
         <p className="hero__lead">
           Dikerjakan langsung oleh Khaidir, pengembang web dan mobile di Makassar. Pilih layanan di nota, tulis kebutuhan Anda, lalu kirim lewat WhatsApp.
         </p>
-        <p className="hero__harga"><span>Mulai</span> <strong>Rp100.000</strong></p>
+        <div className="hero__harga">
+          <PriceTag price={TYPING_PRICE} />
+          <PriceTag price={{ ...STARTING_PRICE, prefix: "Jasa lain mulai" }} />
+        </div>
       </div>
       <OrderForm />
     </section>
@@ -74,12 +78,15 @@ function Services() {
     <section className="layanan" id="layanan" aria-labelledby="judul-layanan">
       <div className="kepala">
         <h2 id="judul-layanan">Layanan</h2>
-        <p>Semua mulai Rp100.000. Harga akhir mengikuti jumlah halaman, fitur, dan tenggat, dan disepakati di WhatsApp sebelum pengerjaan dimulai.</p>
+        <p>Harga akhir mengikuti jumlah halaman, fitur, dan tenggat, dan disepakati di WhatsApp sebelum pengerjaan dimulai.</p>
       </div>
       <ul className="daftar">
-        {SERVICES.map(({ id, slug, name, description: text, link }) => (
+        {SERVICES.map(({ id, slug, name, description: text, link, price = STARTING_PRICE }) => (
           <li key={id}>
-            <h3><a href={servicePath({ slug })}>{name}</a></h3>
+            <div>
+              <h3><a href={servicePath({ slug })}>{name}</a></h3>
+              <PriceTag price={price} />
+            </div>
             <p>{text}{link && <ServiceLink link={link} />}</p>
             <PickButton id={id} name={name} />
           </li>

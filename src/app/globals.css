@@ -64,6 +64,7 @@ h3 { font-size: 1.3rem; font-weight: 700; font-stretch: 90%; line-height: 1.25; 
 .bagikan button { padding: 0.6rem 0; border: 0; background: none; color: inherit; font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.2em; cursor: pointer; }
 
 .hero {
+  overflow-x: clip;
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
   gap: clamp(2.5rem, 6vw, 6rem);
@@ -71,7 +72,9 @@ h3 { font-size: 1.3rem; font-weight: 700; font-stretch: 90%; line-height: 1.25; 
   padding: clamp(2rem, 4.5vw, 4rem) var(--tepi) var(--jeda);
 }
 .hero__lead { max-width: 34rem; margin-top: 1.6rem; font-size: 1.2rem; }
-.hero__harga { display: inline-flex; align-items: baseline; gap: 0.7rem; margin-top: 2rem; padding: 0.5rem 1.1rem 0.6rem; background: var(--kuning); }
+.hero__harga { display: flex; flex-wrap: wrap; gap: 0.7rem; margin-top: 2rem; }
+.hero__harga p { padding: 0.5rem 1.1rem 0.6rem; background: var(--kuning); }
+.hero__harga p + p { background: var(--pink); }
 .hero__harga strong { font-size: 2rem; font-weight: 800; font-stretch: 78%; line-height: 1.1; }
 
 .nota { position: relative; isolation: isolate; max-width: 34rem; width: 100%; justify-self: end; margin-right: 1.4rem; }
@@ -137,6 +140,7 @@ h3 { font-size: 1.3rem; font-weight: 700; font-stretch: 90%; line-height: 1.25; 
   align-items: center; padding: 1.35rem 0; border-bottom: 1px solid var(--garis);
 }
 .daftar h3 { font-size: clamp(1.35rem, 1.1rem + 0.9vw, 1.9rem); font-stretch: 82%; }
+.daftar li > div p { margin-top: 0.25rem; }
 .daftar h3 a { text-decoration: none; }
 .daftar h3 a:hover { text-decoration: underline; text-decoration-thickness: 3px; }
 .pilih { min-height: 2.9rem; padding: 0.5rem 1rem; border: 1.5px solid var(--karbon); background: transparent; color: var(--karbon); font-weight: 700; cursor: pointer; transition: background-color 0.15s; }
@@ -288,7 +292,7 @@ body:has(.bar) .kaki { padding-bottom: 8rem; }
   .hero, .kepala, .riset, .riset-daftar > li, .jasa-kop, .jasa-isi, .tanya, .kaki { grid-template-columns: minmax(0, 1fr); }
   .nota { justify-self: start; }
   .daftar li { grid-template-columns: minmax(0, 1fr) 11rem; }
-  .daftar h3 { grid-column: 1 / -1; }
+  .daftar li > div { grid-column: 1 / -1; }
   .tahap { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tahap li:not(:nth-child(3n + 1)) { padding-left: 0; border-left: 0; }
   .tahap li:nth-child(even) { padding-left: 1.5rem; border-left: 1px solid var(--karbon); }
@@ -326,4 +330,6 @@ body:has(.bar) .kaki { padding-bottom: 8rem; }
 @media (max-width: 23rem) {
   .top { gap: 0.7rem; }
   .top__wa { font-size: 0.9rem; }
+  .hero__harga p { padding-inline: 0.7rem; }
+  .hero__harga strong { font-size: 1.7rem; }
 }

@@ -19,7 +19,7 @@ Isi situs ada di `src/data/`:
 - `navigation.ts`: menu di bagian atas.
 - `contact.ts`: kontak dan media sosial. Alamat email ada di `email.ts`. Nomor WhatsApp untuk tautan ada di `WHATSAPP` (`src/lib/order.ts`), dan nomor yang tampil ada di `WHATSAPP_LABEL`.
 
-Teks pembuka ada di `src/app/(situs)/page.tsx`. Harga awal tertulis di berkas itu, `src/app/(situs)/layanan/[slug]/page.tsx`, dan `home.ts`. Warna dan ukuran ada di bagian `:root` pada `src/app/globals.css`.
+Teks pembuka ada di `src/app/(situs)/page.tsx`. Harga ada di `STARTING_PRICE` dan `TYPING_PRICE` pada `services.ts`. Jawaban "Berapa harganya?" di `home.ts` dan deskripsi pencarian di `page.tsx` menulis angka yang sama. Tambahkan `price` pada sebuah layanan untuk memberinya harga sendiri. Warna dan ukuran ada di bagian `:root` pada `src/app/globals.css`.
 
 Isi nota disusun menjadi pesan, lalu dibuka di WhatsApp. Draf nota hanya disimpan di `sessionStorage` browser pengunjung dan hilang saat tab ditutup.
 

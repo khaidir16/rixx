@@ -13,8 +13,8 @@ export const QUESTIONS = [
     answer: "Isi nota dan kirim. Kita bahas ruang lingkup, harga, jumlah revisi, dan tenggat di WhatsApp. Pengerjaan dimulai setelah semuanya disepakati.",
   },
   {
-    question: "Apa yang didapat dengan Rp100.000?",
-    answer: "Angka itu harga awal untuk pekerjaan kecil. Kirim kebutuhan Anda lewat nota, lalu saya balas dengan harga untuk pekerjaan tersebut.",
+    question: "Berapa harganya?",
+    answer: "Pengetikan Rp5.000 per halaman, jadi 20 halaman biayanya Rp100.000. Jasa lain mulai Rp100.000 untuk pekerjaan kecil. Kirim kebutuhan Anda lewat nota, lalu saya balas dengan harga untuk pekerjaan tersebut.",
   },
   {
     question: "Apakah makalah bisa dibuatkan dari nol?",
