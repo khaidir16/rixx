@@ -15,6 +15,7 @@ Isi situs ada di `src/data/`:
 - `works.ts`: contoh karya beserta gambarnya.
 - `home.ts`: tahap pendampingan paper dan tanya jawab.
 - `invitation.ts`: acara, cerita, tempat, dan tema pada contoh undangan. Gambarnya digambar dengan SVG di `src/components/invitation/`, dan musiknya dibangkitkan oleh `src/lib/melody.ts`.
+- `songs.ts`: nada tiap lagu pada contoh undangan.
 - `navigation.ts`: menu di bagian atas.
 - `contact.ts`: kontak dan media sosial. Alamat email ada di `email.ts`. Nomor WhatsApp untuk tautan ada di `WHATSAPP` (`src/lib/order.ts`), dan nomor yang tampil ada di `WHATSAPP_LABEL`.
 
@@ -27,7 +28,9 @@ Animasi ditulis di blok `prefers-reduced-motion: no-preference` pada `src/app/gl
 ## Tautan yang bisa dibagikan
 
 - `/?layanan=website#nota` membuka nota dengan layanan yang sudah dicentang. Nilainya adalah `slug` di `services.ts`.
-- `/contoh/undangan/?nama1=Ayu&nama2=Budi&tanggal=2027-02-14&untuk=Pak%20Ali` membuka contoh undangan dengan nama dan tanggal itu. Tambahkan `&warna=laut` atau `&warna=senja` untuk mengganti temanya.
+- `/contoh/undangan/?nama1=Ayu&nama2=Budi&tanggal=2027-02-14&untuk=Pak%20Ali` membuka contoh undangan dengan nama dan tanggal itu. Tambahkan `&warna=laut` atau `&warna=senja` untuk mengganti temanya, dan `&lagu=kanon`, `&lagu=mars`, atau `&lagu=ode` untuk mengganti lagunya.
+
+Foto dan lagu yang diunggah pengunjung di contoh undangan disimpan di IndexedDB perangkatnya, tidak dikirim ke server, dan tidak ikut di tautan.
 
 ## Menjalankan
 
